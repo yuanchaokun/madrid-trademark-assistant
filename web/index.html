@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>马德里成员国筛选工具</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#2563eb;--primary-light:#3b82f6;--primary-dark:#1d4ed8;
+  --green:#059669;--green-bg:#ecfdf5;--green-border:#a7f3d0;
+  --red:#dc2626;--red-bg:#fef2f2;--red-border:#fecaca;
+  --yellow:#d97706;--yellow-bg:#fffbeb;--yellow-border:#fde68a;
+  --gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;--gray-300:#cbd5e1;
+  --gray-400:#94a3b8;--gray-500:#64748b;--gray-600:#475569;--gray-700:#334155;
+  --gray-800:#1e293b;--gray-900:#0f172a;
+  --radius:12px;--radius-sm:8px;--radius-xs:6px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 6px -1px rgba(0,0,0,.08),0 2px 4px -2px rgba(0,0,0,.06);
+  --shadow-lg:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -4px rgba(0,0,0,.06);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#f0f4f8;color:var(--gray-800);line-height:1.6;min-height:100vh;
+}
+/* Header */
+.header{
+  background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);
+  color:#fff;padding:2.5rem 1.5rem 2rem;text-align:center;position:relative;overflow:hidden;
+}
+.header::before{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(circle at 30% 50%,rgba(37,99,235,.15) 0%,transparent 50%);
+  pointer-events:none;
+}
+.header h1{font-size:1.75rem;font-weight:700;letter-spacing:.5px;position:relative}
+.header .subtitle{font-size:.95rem;color:rgba(255,255,255,.7);margin-top:.5rem;position:relative}
+.header .stats{
+  display:flex;justify-content:center;gap:1.5rem;margin-top:1rem;
+  font-size:.8rem;color:rgba(255,255,255,.55);position:relative;flex-wrap:wrap;
+}
+.header .stats span{white-space:nowrap}
+
+/* Container */
+.container{max-width:960px;margin:0 auto;padding:1.5rem 1rem}
+
+/* Cards */
+.card{
+  background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:1.5rem;margin-bottom:1.25rem;border:1px solid var(--gray-200);
+  transition:box-shadow .2s;
+}
+.card:hover{box-shadow:var(--shadow-md)}
+.card-title{font-size:1.05rem;font-weight:600;color:var(--gray-800);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+
+/* Textarea */
+.textarea-wrap{position:relative}
+textarea{
+  width:100%;min-height:120px;border:2px solid var(--gray-200);border-radius:var(--radius-sm);
+  padding:.875rem 1rem;font-size:.9rem;font-family:inherit;resize:vertical;
+  transition:border-color .2s,box-shadow .2s;background:var(--gray-50);color:var(--gray-800);
+  line-height:1.6;
+}
+textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.12);background:#fff}
+textarea::placeholder{color:var(--gray-400)}
+
+/* Buttons */
+.btn-row{display:flex;gap:.625rem;margin-top:1rem;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:.375rem;
+  padding:.625rem 1.25rem;border-radius:var(--radius-sm);font-size:.875rem;
+  font-weight:500;cursor:pointer;border:none;transition:all .2s;
+  font-family:inherit;white-space:nowrap;
+}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.btn-outline{background:#fff;color:var(--gray-600);border:1.5px solid var(--gray-300)}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary);background:rgba(37,99,235,.04)}
+.btn-sm{padding:.4rem .75rem;font-size:.8rem}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{background:#047857}
+
+/* Tags */
+.tags-section{margin-top:.5rem}
+.tags-wrap{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.625rem}
+.tag{
+  display:inline-flex;align-items:center;gap:.3rem;
+  padding:.3rem .7rem;border-radius:999px;font-size:.8rem;font-weight:500;
+  border:1.5px solid transparent;transition:all .15s;cursor:default;
+}
+.tag-green{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.tag-red{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+.tag-yellow{background:var(--yellow-bg);color:var(--yellow);border-color:var(--yellow-border)}
+.tag-icon{font-size:.7rem}
+
+/* Summary bar */
+.summary-bar{
+  display:flex;gap:1rem;padding:.75rem 1rem;border-radius:var(--radius-sm);
+  background:var(--gray-50);border:1px solid var(--gray-200);margin:.75rem 0;
+  font-size:.85rem;flex-wrap:wrap;
+}
+.summary-item{display:flex;align-items:center;gap:.35rem;font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot-green{background:var(--green)}.dot-red{background:var(--red)}.dot-yellow{background:var(--yellow)}
+
+/* Table */
+.table-wrap{overflow-x:auto;margin-top:.75rem;border-radius:var(--radius-sm);border:1px solid var(--gray-200)}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{
+  background:var(--gray-50);font-weight:600;text-align:left;padding:.6rem .75rem;
+  border-bottom:2px solid var(--gray-200);color:var(--gray-600);white-space:nowrap;
+  cursor:pointer;user-select:none;position:sticky;top:0;
+}
+th:hover{color:var(--primary)}
+th .sort-arrow{font-size:.65rem;margin-left:.2rem;opacity:.4}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--gray-100);color:var(--gray-700)}
+tr:nth-child(even){background:var(--gray-50)}
+tr:hover{background:rgba(37,99,235,.04)}
+.badge{
+  display:inline-block;padding:.15rem .5rem;border-radius:999px;font-size:.72rem;font-weight:600;
+}
+.badge-yes{background:var(--green-bg);color:var(--green)}
+.badge-no{background:var(--red-bg);color:var(--red)}
+
+/* Browse section */
+.browse-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+.search-input{
+  padding:.45rem .75rem;border:1.5px solid var(--gray-300);border-radius:var(--radius-xs);
+  font-size:.82rem;width:220px;max-width:100%;font-family:inherit;transition:border-color .2s;
+}
+.search-input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px rgba(37,99,235,.1)}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);
+  background:var(--gray-900);color:#fff;padding:.7rem 1.25rem;border-radius:var(--radius-sm);
+  font-size:.85rem;z-index:999;opacity:0;transition:all .3s ease;pointer-events:none;
+  box-shadow:0 8px 24px rgba(0,0,0,.2);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Tabs */
+.tabs{display:flex;gap:0;margin-bottom:1rem;border-bottom:2px solid var(--gray-200)}
+.tab{
+  padding:.6rem 1.25rem;font-size:.875rem;font-weight:500;cursor:pointer;
+  border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--gray-500);
+  transition:all .2s;background:none;border-top:none;border-left:none;border-right:none;
+  font-family:inherit;
+}
+.tab:hover{color:var(--gray-700)}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+/* Filter pills for browse */
+.filter-pills{display:flex;gap:.375rem;flex-wrap:wrap;margin:.5rem 0}
+.fpill{
+  padding:.25rem .6rem;border-radius:999px;font-size:.75rem;cursor:pointer;
+  border:1.5px solid var(--gray-300);background:#fff;color:var(--gray-600);
+  transition:all .15s;font-family:inherit;
+}
+.fpill:hover,.fpill.active{border-color:var(--primary);color:var(--primary);background:rgba(37,99,235,.05)}
+
+/* Animations */
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .35s ease forwards}
+
+/* Hidden */
+.hidden{display:none!important}
+
+/* Responsive */
+@media(max-width:640px){
+  .header h1{font-size:1.35rem}
+  .header .stats{gap:.75rem;font-size:.72rem}
+  .container{padding:1rem .75rem}
+  .card{padding:1.125rem}
+  .btn-row{flex-direction:column}
+  .btn{justify-content:center}
+  .browse-header{flex-direction:column;align-items:stretch}
+  .search-input{width:100%}
+  .summary-bar{flex-direction:column;gap:.5rem}
+  table{font-size:.75rem}
+  th,td{padding:.45rem .5rem}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>&#x1F310; 马德里成员国筛选工具</h1>
+  <div class="subtitle">粘贴客户国家 → 一键筛选 → 复制结果</div>
+  <div class="stats">
+    <span>209 个国家/地区</span>
+    <span>·</span>
+    <span>117 马德里成员国</span>
+    <span>·</span>
+    <span>数据更新 2026年2月</span>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-tab="filter" onclick="switchTab('filter')">筛选工具</button>
+    <button class="tab" data-tab="browse" onclick="switchTab('browse')">浏览全部国家</button>
+  </div>
+
+  <!-- Filter Tab -->
+  <div id="tab-filter">
+    <div class="card">
+      <div class="card-title">&#x1F4CB; 输入国家名称</div>
+      <div class="textarea-wrap">
+        <textarea id="inputArea" placeholder="请粘贴国家名称，支持以下分隔方式：&#10;逗号分隔：美国,英国,法国,德国,日本&#10;顿号分隔：美国、英国、法国、德国&#10;换行分隔：每行一个国家名称&#10;&#10;支持别名：澳洲→澳大利亚、印尼→印度尼西亚、EU→欧盟"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="doFilter()">&#x1F50D; 开始筛选</button>
+        <button class="btn btn-outline" onclick="loadExample()">&#x1F4DD; 加载示例</button>
+        <button class="btn btn-outline" onclick="clearAll()">&#x1F5D1; 清空</button>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="results" class="hidden">
+      <div class="card fade-in">
+        <div class="card-title">&#x1F4CA; 筛选结果</div>
+        <div id="summaryBar" class="summary-bar"></div>
+
+        <div class="tags-section">
+          <div style="font-size:.82rem;font-weight:600;color:var(--green);margin-bottom:.25rem">&#x2705; 马德里成员国</div>
+          <div id="tagsMadrid" class="tags-wrap"></div>
+        </div>
+        <div class="tags-section" style="margin-top:.75rem">
+          <div style="font-size:.82rem;font-weight:600;color:var(--red);margin-bottom:.25rem">&#x274C; 非马德里成员国</div>
+          <div id="tagsNonMadrid" class="tags-wrap"></div>
+        </div>
+        <div class="tags-section" id="unknownSection" style="margin-top:.75rem">
+          <div style="font-size:.82rem;font-weight:600;color:var(--yellow);margin-bottom:.25rem">&#x26A0;&#xFE0F; 未识别</div>
+          <div id="tagsUnknown" class="tags-wrap"></div>
+        </div>
+      </div>
+
+      <div class="card fade-in">
+        <div class="card-title">&#x1F4CB; 详细信息</div>
+        <div class="btn-row" style="margin-top:0;margin-bottom:.75rem">
+          <button class="btn btn-sm btn-outline" onclick="copyEnglishNames()">&#x1F4CB; 复制英文名</button>
+          <button class="btn btn-sm btn-outline" onclick="copyCodes()">&#x1F4CB; 复制国家代码</button>
+          <button class="btn btn-sm btn-outline" onclick="copyMadridEn()">&#x1F4CB; 复制马德里成员英文名</button>
+          <button class="btn btn-sm btn-green" onclick="exportCSV()">&#x1F4E5; 导出 CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th onclick="sortResultTable(0)">序号 <span class="sort-arrow">&#x25B2;&#x25BC;</span></th>
+                <th onclick="sortResultTable(1)">代码 <span class="sort-arrow">&#x25B2;&#x25BC;</span></th>
+                <th onclick="sortResultTable(2)">中文名 <span class="sort-arrow">&#x25B2;&#x25BC;</span></th>
+                <th onclick="sortResultTable(3)">英文名 <span class="sort-arrow">&#x25B2;&#x25BC;</span></th>
+                <th onclick="sortResultTable(4)">地区 <span class="sort-arrow">&#x25B2;&#x25BC;</span></th>
+                <th onclick="sortResultTable(5)">马德里 <span class="sort-arrow">&#x25B2;&#x25BC;</span></th>
+                <th onclick="sortResultTable(6)">一带一路 <span class="sort-arrow">&#x25B2;&#x25BC;</span></th>
+                <th onclick="sortResultTable(7)">分类规则 <span class="sort-arrow">&#x25B2;&#x25BC;</span></th>
+              </tr>
+            </thead>
+            <tbody id="resultBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Browse Tab -->
+  <div id="tab-browse" class="hidden">
+    <div class="card">
+      <div class="browse-header">
+        <div class="card-title" style="margin-bottom:0">&#x1F30D; 全部国家/地区数据库</div>
+        <input class="search-input" id="browseSearch" placeholder="搜索国家名称、代码..." oninput="filterBrowse()">
+      </div>
+      <div class="filter-pills" style="margin-top:.75rem">
+        <button class="fpill active" data-region="all" onclick="setRegionFilter('all',this)">全部</button>
+        <button class="fpill" data-region="亚洲" onclick="setRegionFilter('亚洲',this)">亚洲</button>
+        <button class="fpill" data-region="欧洲" onclick="setRegionFilter('欧洲',this)">欧洲</button>
+        <button class="fpill" data-region="美洲" onclick="setRegionFilter('美洲',this)">美洲</button>
+        <button class="fpill" data-region="非洲" onclick="setRegionFilter('非洲',this)">非洲</button>
+        <button class="fpill" data-region="大洋洲" onclick="setRegionFilter('大洋洲',this)">大洋洲</button>
+        <button class="fpill" data-madrid="true" onclick="setMadridFilter(true,this)">仅马德里</button>
+        <button class="fpill" data-madrid="false" onclick="setMadridFilter(false,this)">非马德里</button>
+        <button class="fpill" data-bri="true" onclick="setBriFilter(true,this)">一带一路</button>
+      </div>
+      <div class="table-wrap" style="margin-top:.5rem;max-height:600px;overflow-y:auto">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortBrowseTable(0)">序号 <span class="sort-arrow">&#x25B2;&#x25BC;</span></th>
+              <th onclick="sortBrowseTable(1)">代码 <span class="sort-arrow">&#x25B2;&#x25BC;</span></th>
+              <th onclick="sortBrowseTable(2)">中文名 <span class="sort-arrow">&#x25B2;&#x25BC;</span></th>
+              <th onclick="sortBrowseTable(3)">英文名 <span class="sort-arrow">&#x25B2;&#x25BC;</span></th>
+              <th onclick="sortBrowseTable(4)">地区 <span class="sort-arrow">&#x25B2;&#x25BC;</span></th>
+              <th onclick="sortBrowseTable(5)">马德里 <span class="sort-arrow">&#x25B2;&#x25BC;</span></th>
+              <th onclick="sortBrowseTable(6)">一带一路 <span class="sort-arrow">&#x25B2;&#x25BC;</span></th>
+              <th onclick="sortBrowseTable(7)">分类规则 <span class="sort-arrow">&#x25B2;&#x25BC;</span></th>
+            </tr>
+          </thead>
+          <tbody id="browseBody"></tbody>
+        </table>
+      </div>
+      <div id="browseCount" style="font-size:.78rem;color:var(--gray-500);margin-top:.5rem"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ======================== DATA ========================
+const COUNTRIES = [
+{code:"NR",zh:"瑙鲁",en:"The Republic of Nauru",region:"大洋洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"NU",zh:"纽埃",en:"Niue",region:"大洋洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"PW",zh:"帕劳共和国",en:"The Republic of Palau",region:"大洋洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"AU",zh:"澳大利亚",en:"Australia",region:"大洋洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"PG",zh:"巴布亚新几内亚",en:"Papua New Guinea",region:"大洋洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"FJ",zh:"斐济",en:"Fiji",region:"大洋洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"KI",zh:"基里巴斯",en:"Kiribati",region:"大洋洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"WS",zh:"萨摩亚",en:"Samoa",region:"大洋洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"SB",zh:"所罗门群岛",en:"Solomon Islands",region:"大洋洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"TO",zh:"汤加",en:"Tonga",region:"大洋洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"TV",zh:"图瓦卢",en:"Tuvalu",region:"大洋洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"VU",zh:"瓦努阿图",en:"Vanuatu",region:"大洋洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"NZ",zh:"新西兰",en:"New Zealand",region:"大洋洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"CK",zh:"库克群岛",en:"The Cook Islands",region:"大洋洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"FM",zh:"密克罗尼西亚",en:"Federated States of Micronesia",region:"大洋洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"MH",zh:"马绍尔群岛共和国",en:"The Republic of Marshall Island",region:"大洋洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"DZ",zh:"阿尔及利亚",en:"Algeria",region:"非洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"EG",zh:"埃及",en:"Egypt",region:"非洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"ET",zh:"埃塞俄比亚",en:"Ethiopia",region:"非洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"AO",zh:"安哥拉",en:"Angola",region:"非洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"BW",zh:"博茨瓦纳",en:"Botswana",region:"非洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"BI",zh:"布隆迪",en:"Burundi",region:"非洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"ER",zh:"厄立特里亚",en:"Eritrea",region:"非洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"OAPI",zh:"非洲知识产权组织",en:"O.A.P.I",region:"非洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"CV",zh:"佛得角共和国",en:"Cape Verde",region:"非洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"GM",zh:"冈比亚",en:"Gambia",region:"非洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"CG",zh:"刚果民主共和国",en:"Democratic Republic of the Congo",region:"非洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"DJ",zh:"吉布提",en:"Djibouti",region:"非洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"GH",zh:"加纳",en:"Ghana",region:"非洲",madrid:true,bri:true,rule:"一标一类"},
+{code:"ZW",zh:"津巴布韦",en:"Zimbabwe",region:"非洲",madrid:true,bri:true,rule:"一标一类"},
+{code:"KM",zh:"科摩罗",en:"Comoros",region:"非洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"KE",zh:"肯尼亚",en:"Kenya",region:"非洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"LS",zh:"莱索托",en:"Lesotho",region:"非洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"LR",zh:"利比里亚",en:"Liberia",region:"非洲",madrid:true,bri:true,rule:"一标一类"},
+{code:"LY",zh:"利比亚",en:"Libya",region:"非洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"RW",zh:"卢旺达",en:"Rwanda",region:"非洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"MG",zh:"马达加斯加",en:"Madagascar",region:"非洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"MW",zh:"马拉维",en:"Malawi",region:"非洲",madrid:true,bri:true,rule:"一标一类"},
+{code:"MU",zh:"毛里求斯",en:"Mauritius",region:"非洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"MA",zh:"摩洛哥",en:"Morocco",region:"非洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"MZ",zh:"莫桑比克",en:"Mozambique",region:"非洲",madrid:true,bri:true,rule:"一标一类"},
+{code:"NA",zh:"纳米比亚",en:"Namibia",region:"非洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"ZA",zh:"南非",en:"South Africa",region:"非洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"NG",zh:"尼日利亚",en:"Nigeria",region:"非洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"SL",zh:"塞拉利昂",en:"Sierra Leone",region:"非洲",madrid:true,bri:true,rule:"一标一类"},
+{code:"SC",zh:"塞舌尔",en:"Seychelles",region:"非洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"ST",zh:"圣多美和普林西比",en:"Sao Tome and Principe",region:"非洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"SZ",zh:"斯威士兰",en:"Eswatini",region:"非洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"SD",zh:"苏丹",en:"Sudan",region:"非洲",madrid:true,bri:true,rule:"一标一类"},
+{code:"TZZ",zh:"坦桑尼亚（桑给巴尔）",en:"Tanzania(Zanzibar)",region:"非洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"TZT",zh:"坦桑尼亚（坦噶尼喀）",en:"Tanzania(Tanganyika)",region:"非洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"TN",zh:"突尼斯",en:"Tunisia",region:"非洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"UG",zh:"乌干达",en:"Uganda",region:"非洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"ZM",zh:"赞比亚",en:"Zambia",region:"非洲",madrid:true,bri:true,rule:"一标一类"},
+{code:"SO",zh:"索马里",en:"The Somalia Democratic Republic",region:"非洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"ARIPO",zh:"非洲地区工业产权组织",en:"ARIPO",region:"非洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"SSD",zh:"南苏丹",en:"South Sudan",region:"非洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"SX",zh:"圣马丁",en:"Sint Maarten",region:"美洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"BQ",zh:"博内尔、圣尤斯特歇斯和萨巴群岛",en:"Bonaire, Saint Eustatius and Saba",region:"美洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"AR",zh:"阿根廷",en:"Argentina",region:"美洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"AW",zh:"阿鲁巴",en:"Aruba",region:"美洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"AG",zh:"安提瓜和巴布达",en:"Antigua and Barbuda",region:"美洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"BB",zh:"巴巴多斯",en:"Barbados",region:"美洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"BS",zh:"巴哈马",en:"Bahamas",region:"美洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"PY",zh:"巴拉圭",en:"Paraguay",region:"美洲",madrid:false,bri:false,rule:"一标一类"},
+{code:"PA",zh:"巴拿马",en:"Panama",region:"美洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"BR",zh:"巴西",en:"Brazil",region:"美洲",madrid:true,bri:true,rule:"一标一类"},
+{code:"BM",zh:"百慕大",en:"Bermuda",region:"美洲",madrid:false,bri:false,rule:"一标一类"},
+{code:"PR",zh:"波多黎各",en:"Puerto Rico",region:"美洲",madrid:false,bri:false,rule:"一标一类"},
+{code:"BO",zh:"玻利维亚",en:"Bolivia",region:"美洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"BZ",zh:"伯利兹",en:"Belize",region:"美洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"DO",zh:"多米尼加",en:"Dominican Republic",region:"美洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"DM",zh:"多米尼克",en:"Dominica",region:"美洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"EC",zh:"厄瓜多尔",en:"Ecuador",region:"美洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"FK",zh:"福克兰群岛",en:"Falkland Islands",region:"美洲",madrid:false,bri:false,rule:"一标一类"},
+{code:"CO",zh:"哥伦比亚",en:"Colombia",region:"美洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"CR",zh:"哥斯达黎加",en:"Costa Rica",region:"美洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"GD",zh:"格林纳达",en:"Grenada",region:"美洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"CU",zh:"古巴",en:"Cuba",region:"美洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"GY",zh:"圭亚那",en:"Guyana",region:"美洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"HT",zh:"海地",en:"Haiti",region:"美洲",madrid:false,bri:false,rule:"一标一类"},
+{code:"HN",zh:"洪都拉斯",en:"Honduras",region:"美洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"CA",zh:"加拿大",en:"Canada",region:"美洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"KY",zh:"开曼群岛",en:"Cayman Islands",region:"美洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"CW",zh:"库拉索",en:"Curacao",region:"美洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"US",zh:"美国",en:"United States of America",region:"美洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"PE",zh:"秘鲁",en:"Peru",region:"美洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"MX",zh:"墨西哥",en:"Mexico",region:"美洲",madrid:true,bri:false,rule:"一标一类"},
+{code:"NI",zh:"尼加拉瓜",en:"Nicaragua",region:"美洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"SV",zh:"萨尔瓦多",en:"Salvador",region:"美洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"KN",zh:"圣基茨和尼维斯",en:"The Federation of Saint Kitts and Nevis",region:"美洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"LC",zh:"圣卢西亚",en:"St.Lucia",region:"美洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"VC",zh:"圣文森特和格林纳丁斯",en:"Saint Vincent and the Grenadines",region:"美洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"SR",zh:"苏里南",en:"Surinam",region:"美洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"TT",zh:"特立尼达和多巴哥",en:"Trinidad and Tobago",region:"美洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"GT",zh:"危地马拉",en:"Guatemala",region:"美洲",madrid:false,bri:false,rule:"一标一类"},
+{code:"VE",zh:"委内瑞拉",en:"Venezuela",region:"美洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"UY",zh:"乌拉圭",en:"Uruguay",region:"美洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"JM",zh:"牙买加",en:"Jamaica",region:"美洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"VG",zh:"英属维尔京群岛",en:"British Virgin Islands",region:"美洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"CL",zh:"智利",en:"Chile",region:"美洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"AI",zh:"安圭拉",en:"Anguilla",region:"美洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"AN",zh:"荷属安的列斯群岛",en:"Netherlands Antilles",region:"美洲",madrid:false,bri:false,rule:"一标一类"},
+{code:"MS",zh:"蒙特塞拉特",en:"Montserrat",region:"美洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"TC",zh:"特克斯和凯科斯群岛",en:"The Turks and Caicos Islands",region:"美洲",madrid:false,bri:false,rule:"一标一类"},
+{code:"EM",zh:"欧盟",en:"European Union",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"PF",zh:"玻利尼西亚",en:"Polynesia",region:"欧洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"GP",zh:"瓜德罗普",en:"guadeloupe",region:"欧洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"AL",zh:"阿尔巴尼亚",en:"Albania",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"IE",zh:"爱尔兰",en:"Ireland",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"EE",zh:"爱沙尼亚",en:"Estonia",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"AD",zh:"安道尔",en:"Andorra",region:"欧洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"AT",zh:"奥地利",en:"Austria",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"BY",zh:"白俄罗斯",en:"Belarus",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"BG",zh:"保加利亚",en:"Bulgaria",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"BX",zh:"比荷卢",en:"Benelux",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"IS",zh:"冰岛",en:"Iceland",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"BA",zh:"波黑共和国",en:"Bosnia and Herzegovina",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"PL",zh:"波兰",en:"Poland",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"DK",zh:"丹麦",en:"Denmark",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"DE",zh:"德国",en:"Germany",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"RU",zh:"俄罗斯",en:"Russian Federation",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"FR",zh:"法国",en:"France",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"FI",zh:"芬兰",en:"Finland",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"ME",zh:"黑山共和国",en:"Montenegro",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"CZ",zh:"捷克",en:"Czech Republic",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"XK",zh:"科索沃",en:"The Republic of Kosovo",region:"欧洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"HR",zh:"克罗地亚",en:"Croatia",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"LV",zh:"拉脱维亚",en:"Latvia",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"LT",zh:"立陶宛",en:"Lithuania",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"LI",zh:"列支敦士登",en:"Liechtenstein",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"RO",zh:"罗马尼亚",en:"Romania",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"MT",zh:"马耳他",en:"Malta",region:"欧洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"MK",zh:"马其顿",en:"Macedonia",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"MD",zh:"摩尔多瓦",en:"Republic of Moldova",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"MC",zh:"摩纳哥",en:"Monaco",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"NO",zh:"挪威",en:"Norway",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"PT",zh:"葡萄牙",en:"Portugal",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"SE",zh:"瑞典",en:"Sweden",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"CH",zh:"瑞士",en:"Switzerland",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"RS",zh:"塞尔维亚",en:"Serbia",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"TRNC",zh:"塞浦路斯（土耳其区）",en:"Turkish Republic of Northern Cyprus",region:"欧洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"CY",zh:"塞浦路斯",en:"Cyprus",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"SM",zh:"圣马力诺",en:"San Marino",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"SK",zh:"斯洛伐克",en:"Slovakia",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"SI",zh:"斯洛文尼亚",en:"Slovenia",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"UA",zh:"乌克兰",en:"Ukraine",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"ES",zh:"西班牙",en:"Spain",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"GR",zh:"希腊",en:"Greece",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"HU",zh:"匈牙利",en:"Hungary",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"IT",zh:"意大利",en:"Italy",region:"欧洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"UK",zh:"英国",en:"United Kingdom",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"GG",zh:"英属根西",en:"Bailiwick of Guernsey",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"GI",zh:"直布罗陀海峡",en:"Strait of Gibraltar",region:"欧洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"JE",zh:"英属泽西群岛",en:"Bailiwick of Jersey",region:"欧洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"SH",zh:"圣赫勒拿岛",en:"Saint Helena",region:"欧洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"AF",zh:"阿富汗",en:"Afghanistan",region:"亚洲",madrid:true,bri:true,rule:"一标一类"},
+{code:"AE",zh:"阿联酋",en:"The United Arab Emirates",region:"亚洲",madrid:true,bri:true,rule:"一标一类"},
+{code:"OM",zh:"阿曼",en:"Oman",region:"亚洲",madrid:true,bri:true,rule:"一标一类"},
+{code:"AZ",zh:"阿塞拜疆",en:"Azerbaijan",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"MO",zh:"中国澳门",en:"Macau",region:"亚洲",madrid:false,bri:false,rule:"一标一类"},
+{code:"PK",zh:"巴基斯坦",en:"Pakistan",region:"亚洲",madrid:true,bri:true,rule:"一标一类"},
+{code:"PSG",zh:"巴勒斯坦（加沙）",en:"Palestine(Gaza Strip)",region:"亚洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"PSW",zh:"巴勒斯坦（约旦河西岸）",en:"Palestine(West Bank)",region:"亚洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"BH",zh:"巴林",en:"Bahrain",region:"亚洲",madrid:true,bri:true,rule:"一标一类"},
+{code:"BT",zh:"不丹",en:"Bhutan",region:"亚洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"KP",zh:"朝鲜",en:"Democratic People's Republic of Korea",region:"亚洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"TL",zh:"东帝汶",en:"DEMOCRATIC REPUBLIC OF TIMORLESTE",region:"亚洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"PH",zh:"菲律宾",en:"Philippines",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"GE",zh:"格鲁吉亚",en:"Georgia",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"KZ",zh:"哈萨克斯坦",en:"Kazakhstan",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"KR",zh:"韩国",en:"Republic of Korea",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"KG",zh:"吉尔吉斯斯坦",en:"Kyrgyzstan",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"KH",zh:"柬埔寨",en:"Cambodia",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"QA",zh:"卡塔尔",en:"Qatar",region:"亚洲",madrid:true,bri:true,rule:"一标一类"},
+{code:"KW",zh:"科威特",en:"Kuwait",region:"亚洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"LA",zh:"老挝",en:"Laos",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"LB",zh:"黎巴嫩",en:"Lebanon",region:"亚洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"MV",zh:"马尔代夫",en:"Maldives",region:"亚洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"MY",zh:"马来西亚",en:"Malaysia",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"MN",zh:"蒙古",en:"Mongolia",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"BD",zh:"孟加拉国",en:"Bangladesh",region:"亚洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"MM",zh:"缅甸",en:"Myanmar",region:"亚洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"NP",zh:"尼泊尔",en:"Nepal",region:"亚洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"JP",zh:"日本",en:"Japan",region:"亚洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"SA",zh:"沙特阿拉伯",en:"Saudi Arabia",region:"亚洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"LK",zh:"斯里兰卡",en:"Sri Lanka",region:"亚洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"TJ",zh:"塔吉克斯坦",en:"Tajikistan",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"TW",zh:"中国台湾",en:"Taiwan",region:"亚洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"TH",zh:"泰国",en:"Thailand",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"TR",zh:"土耳其",en:"Turkey",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"TM",zh:"土库曼斯坦",en:"Turkmenistan",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"BN",zh:"文莱",en:"Brunei",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"UZ",zh:"乌兹别克斯坦",en:"Uzbekistan",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"HK",zh:"中国香港",en:"HONGKONG",region:"亚洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"SG",zh:"新加坡",en:"Singapore",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"SY",zh:"叙利亚",en:"Syria",region:"亚洲",madrid:true,bri:true,rule:"一标一类"},
+{code:"AM",zh:"亚美尼亚",en:"Armenia",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"YE",zh:"也门",en:"Yemen (Sana'a)",region:"亚洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"IQ",zh:"伊拉克",en:"Iraq",region:"亚洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"IR",zh:"伊朗",en:"Iran",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"IL",zh:"以色列",en:"Israel",region:"亚洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"IN",zh:"印度",en:"India",region:"亚洲",madrid:true,bri:false,rule:"一标多类"},
+{code:"ID",zh:"印度尼西亚",en:"Indonesia",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"JO",zh:"约旦",en:"Jordan",region:"亚洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"VN",zh:"越南",en:"Viet Nam",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
+{code:"PS",zh:"巴勒斯坦",en:"Palestine",region:"亚洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"KAR",zh:"伊拉克（库尔德自治区）",en:"Kurdish Autonomous Region",region:"亚洲",madrid:false,bri:true,rule:"一标多类"},
+{code:"YAD",zh:"也门（亚丁）",en:"Yemen (Aden)",region:"亚洲",madrid:false,bri:false,rule:"一标一类"}
+];
+
+// Aliases
+const ALIASES = {
+"南韩":"韩国","大韩民国":"韩国",
+"美利坚":"美国",
+"大不列颠":"英国",
+"俄国":"俄罗斯","俄联邦":"俄罗斯",
+"澳洲":"澳大利亚",
+"纽西兰":"新西兰",
+"印尼":"印度尼西亚",
+"UAE":"阿联酋","迪拜":"阿联酋",
+"EU":"欧盟","欧洲联盟":"欧盟",
+"荷兰":"比荷卢","比利时":"比荷卢","卢森堡":"比荷卢",
+"塞浦路斯（希腊区）":"塞浦路斯",
+"波黑":"波黑共和国","波斯尼亚":"波黑共和国",
+"黑山":"黑山共和国",
+"捷克共和国":"捷克",
+"北马其顿":"马其顿",
+"刚果（金）":"刚果民主共和国","刚果金":"刚果民主共和国",
+"坦桑尼亚":"坦桑尼亚（坦噶尼喀）",
+"香港":"中国香港","澳门":"中国澳门","台湾":"中国台湾",
+"OAPI":"非洲知识产权组织"
+};
+
+// Build lookup map
+const zhMap = {};
+COUNTRIES.forEach(c => { zhMap[c.zh] = c; });
+
+// State
+let currentResults = { madrid: [], nonMadrid: [], unknown: [] };
+let resultSortCol = -1, resultSortAsc = true;
+let browseSortCol = -1, browseSortAsc = true;
+let browseRegionFilter = 'all';
+let browseMadridFilter = null;
+let browseBriFilter = null;
+
+// ======================== INIT ========================
+document.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('madrid_input');
+  if (saved) document.getElementById('inputArea').value = saved;
+  renderBrowseTable();
+});
+
+// ======================== TABS ========================
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.tab[data-tab="${tab}"]`).classList.add('active');
+  document.getElementById('tab-filter').classList.toggle('hidden', tab !== 'filter');
+  document.getElementById('tab-browse').classList.toggle('hidden', tab !== 'browse');
+}
+
+// ======================== FILTER ========================
+function doFilter() {
+  const raw = document.getElementById('inputArea').value.trim();
+  if (!raw) { showToast('请先输入国家名称'); return; }
+  localStorage.setItem('madrid_input', raw);
+
+  // Parse input
+  const names = raw.split(/[,，、\n\r\t;；]+/).map(s => s.trim()).filter(Boolean);
+  const seen = new Set();
+  const madrid = [], nonMadrid = [], unknown = [];
+
+  names.forEach(name => {
+    if (seen.has(name)) return;
+    seen.add(name);
+    const resolved = ALIASES[name] || name;
+    const country = zhMap[resolved];
+    if (!country) {
+      unknown.push(name);
+    } else if (country.madrid) {
+      madrid.push(country);
+    } else {
+      nonMadrid.push(country);
+    }
+  });
+
+  currentResults = { madrid, nonMadrid, unknown };
+  renderResults();
+  document.getElementById('results').classList.remove('hidden');
+  setTimeout(() => {
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+function renderResults() {
+  const { madrid, nonMadrid, unknown } = currentResults;
+
+  // Summary
+  document.getElementById('summaryBar').innerHTML = `
+    <div class="summary-item"><span class="dot dot-green"></span> ${madrid.length} 个马德里成员国</div>
+    <div class="summary-item"><span class="dot dot-red"></span> ${nonMadrid.length} 个非马德里成员国</div>
+    ${unknown.length ? `<div class="summary-item"><span class="dot dot-yellow"></span> ${unknown.length} 个未识别</div>` : ''}
+    <div class="summary-item" style="color:var(--gray-400)">共 ${madrid.length + nonMadrid.length + unknown.length} 项</div>
+  `;
+
+  // Tags
+  document.getElementById('tagsMadrid').innerHTML = madrid.length
+    ? madrid.map(c => `<span class="tag tag-green"><span class="tag-icon">&#x2714;</span> ${c.zh}</span>`).join('')
+    : '<span style="color:var(--gray-400);font-size:.82rem">无</span>';
+
+  document.getElementById('tagsNonMadrid').innerHTML = nonMadrid.length
+    ? nonMadrid.map(c => `<span class="tag tag-red"><span class="tag-icon">&#x2718;</span> ${c.zh}</span>`).join('')
+    : '<span style="color:var(--gray-400);font-size:.82rem">无</span>';
+
+  const unknownSection = document.getElementById('unknownSection');
+  if (unknown.length) {
+    unknownSection.classList.remove('hidden');
+    document.getElementById('tagsUnknown').innerHTML = unknown.map(n => `<span class="tag tag-yellow"><span class="tag-icon">?</span> ${n}</span>`).join('');
+  } else {
+    unknownSection.classList.add('hidden');
+  }
+
+  // Table
+  renderResultTable();
+}
+
+function renderResultTable() {
+  const { madrid, nonMadrid } = currentResults;
+  const all = [...madrid, ...nonMadrid];
+  if (resultSortCol >= 0) {
+    const keys = ['_idx','code','zh','en','region','madrid','bri','rule'];
+    const key = keys[resultSortCol];
+    all.sort((a, b) => {
+      let va = key === '_idx' ? 0 : a[key], vb = key === '_idx' ? 0 : b[key];
+      if (typeof va === 'boolean') { va = va ? 1 : 0; vb = vb ? 1 : 0; }
+      if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
+      if (va < vb) return resultSortAsc ? -1 : 1;
+      if (va > vb) return resultSortAsc ? 1 : -1;
+      return 0;
+    });
+  }
+  const tbody = document.getElementById('resultBody');
+  tbody.innerHTML = all.map((c, i) => `<tr>
+    <td>${i + 1}</td>
+    <td><code style="font-size:.78rem;background:var(--gray-100);padding:.1rem .35rem;border-radius:4px">${c.code}</code></td>
+    <td>${c.zh}</td>
+    <td style="font-size:.78rem">${c.en}</td>
+    <td>${c.region}</td>
+    <td><span class="badge ${c.madrid ? 'badge-yes' : 'badge-no'}">${c.madrid ? '是' : '否'}</span></td>
+    <td><span class="badge ${c.bri ? 'badge-yes' : 'badge-no'}">${c.bri ? '是' : '否'}</span></td>
+    <td>${c.rule}</td>
+  </tr>`).join('');
+}
+
+function sortResultTable(col) {
+  if (resultSortCol === col) { resultSortAsc = !resultSortAsc; }
+  else { resultSortCol = col; resultSortAsc = true; }
+  renderResultTable();
+}
+
+// ======================== COPY / EXPORT ========================
+function copyEnglishNames() {
+  const { madrid, nonMadrid } = currentResults;
+  const all = [...madrid, ...nonMadrid];
+  if (!all.length) { showToast('没有可复制的结果'); return; }
+  const text = all.map(c => c.en).join(', ');
+  copyText(text);
+  showToast(`已复制 ${all.length} 个英文名`);
+}
+
+function copyCodes() {
+  const { madrid, nonMadrid } = currentResults;
+  const all = [...madrid, ...nonMadrid];
+  if (!all.length) { showToast('没有可复制的结果'); return; }
+  const text = all.map(c => c.code).join(', ');
+  copyText(text);
+  showToast(`已复制 ${all.length} 个国家代码`);
+}
+
+function copyMadridEn() {
+  const { madrid } = currentResults;
+  if (!madrid.length) { showToast('没有马德里成员国可复制'); return; }
+  const text = madrid.map(c => c.en).join(', ');
+  copyText(text);
+  showToast(`已复制 ${madrid.length} 个马德里成员英文名`);
+}
+
+function exportCSV() {
+  const { madrid, nonMadrid, unknown } = currentResults;
+  const all = [...madrid, ...nonMadrid];
+  if (!all.length && !unknown.length) { showToast('没有可导出的结果'); return; }
+  let csv = '\uFEFF序号,代码,中文名,英文名,地区,马德里成员,一带一路,分类规则\n';
+  all.forEach((c, i) => {
+    csv += `${i+1},${c.code},"${c.zh}","${c.en}",${c.region},${c.madrid?'是':'否'},${c.bri?'是':'否'},${c.rule}\n`;
+  });
+  if (unknown.length) {
+    unknown.forEach((n, i) => {
+      csv += `${all.length+i+1},—,"${n}",—,—,未识别,—,—\n`;
+    });
+  }
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `马德里筛选结果_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('CSV 已下载');
+}
+
+function copyText(text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+}
+
+// ======================== EXAMPLE / CLEAR ========================
+function loadExample() {
+  document.getElementById('inputArea').value = '美国、英国、法国、德国、日本、韩国、澳洲、印尼、印度、巴西、南非、埃及、香港、台湾、EU、迪拜';
+  showToast('已加载示例数据');
+}
+
+function clearAll() {
+  document.getElementById('inputArea').value = '';
+  document.getElementById('results').classList.add('hidden');
+  currentResults = { madrid: [], nonMadrid: [], unknown: [] };
+  localStorage.removeItem('madrid_input');
+  showToast('已清空');
+}
+
+// ======================== BROWSE ========================
+function renderBrowseTable() {
+  const search = (document.getElementById('browseSearch')?.value || '').toLowerCase();
+  let list = COUNTRIES.filter(c => {
+    if (browseRegionFilter !== 'all' && c.region !== browseRegionFilter) return false;
+    if (browseMadridFilter !== null && c.madrid !== browseMadridFilter) return false;
+    if (browseBriFilter !== null && c.bri !== browseBriFilter) return false;
+    if (search) {
+      const s = search;
+      return c.zh.toLowerCase().includes(s) || c.en.toLowerCase().includes(s) || c.code.toLowerCase().includes(s) || c.region.includes(s);
+    }
+    return true;
+  });
+
+  if (browseSortCol >= 0) {
+    const keys = ['_idx','code','zh','en','region','madrid','bri','rule'];
+    const key = keys[browseSortCol];
+    list.sort((a, b) => {
+      let va = key === '_idx' ? 0 : a[key], vb = key === '_idx' ? 0 : b[key];
+      if (typeof va === 'boolean') { va = va ? 1 : 0; vb = vb ? 1 : 0; }
+      if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
+      if (va < vb) return browseSortAsc ? -1 : 1;
+      if (va > vb) return browseSortAsc ? 1 : -1;
+      return 0;
+    });
+  }
+
+  const tbody = document.getElementById('browseBody');
+  tbody.innerHTML = list.map((c, i) => `<tr>
+    <td>${i + 1}</td>
+    <td><code style="font-size:.78rem;background:var(--gray-100);padding:.1rem .35rem;border-radius:4px">${c.code}</code></td>
+    <td>${c.zh}</td>
+    <td style="font-size:.78rem">${c.en}</td>
+    <td>${c.region}</td>
+    <td><span class="badge ${c.madrid ? 'badge-yes' : 'badge-no'}">${c.madrid ? '是' : '否'}</span></td>
+    <td><span class="badge ${c.bri ? 'badge-yes' : 'badge-no'}">${c.bri ? '是' : '否'}</span></td>
+    <td>${c.rule}</td>
+  </tr>`).join('');
+
+  document.getElementById('browseCount').textContent = `显示 ${list.length} / ${COUNTRIES.length} 个国家/地区`;
+}
+
+function filterBrowse() { renderBrowseTable(); }
+
+function sortBrowseTable(col) {
+  if (browseSortCol === col) { browseSortAsc = !browseSortAsc; }
+  else { browseSortCol = col; browseSortAsc = true; }
+  renderBrowseTable();
+}
+
+function setRegionFilter(region, el) {
+  browseRegionFilter = region;
+  browseMadridFilter = null;
+  browseBriFilter = null;
+  document.querySelectorAll('.filter-pills .fpill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderBrowseTable();
+}
+
+function setMadridFilter(val, el) {
+  browseRegionFilter = 'all';
+  browseBriFilter = null;
+  browseMadridFilter = browseMadridFilter === val ? null : val;
+  document.querySelectorAll('.filter-pills .fpill').forEach(p => p.classList.remove('active'));
+  if (browseMadridFilter !== null) el.classList.add('active');
+  else document.querySelector('.fpill[data-region="all"]').classList.add('active');
+  renderBrowseTable();
+}
+
+function setBriFilter(val, el) {
+  browseRegionFilter = 'all';
+  browseMadridFilter = null;
+  browseBriFilter = browseBriFilter === val ? null : val;
+  document.querySelectorAll('.filter-pills .fpill').forEach(p => p.classList.remove('active'));
+  if (browseBriFilter !== null) el.classList.add('active');
+  else document.querySelector('.fpill[data-region="all"]').classList.add('active');
+  renderBrowseTable();
+}
+
+// ======================== TOAST ========================
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>
