@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "马德里商标助手",
-  "version": "1.1.0",
+  "version": "1.2.1",
   "description": "输入中文国家名 → 自动筛选马德里成员国 → 在WIPO页面一键勾选",
   "permissions": ["activeTab", "scripting", "storage"],
   "action": {

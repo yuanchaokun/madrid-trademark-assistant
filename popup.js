@@ -30,12 +30,13 @@ function parseInput(text) {
 // ==================== 状态 ====================
 let madridList = [];
 
-function showStatus(msg, type) {
+function showStatus(msg, type, autoHide) {
   const el = document.getElementById('status');
   el.className = 'status status-' + type;
   el.innerHTML = msg;
   el.style.display = 'block';
-  if (type === 'success') setTimeout(() => { el.style.display = 'none'; }, 3000);
+  // 只有复制等简单操作自动消失，勾选结果保留让用户看
+  if (autoHide) setTimeout(() => { el.style.display = 'none'; }, 3000);
 }
 
 // ==================== 筛选 ====================
@@ -117,24 +118,39 @@ document.getElementById('btnApply').addEventListener('click', async () => {
     return;
   }
 
-  showStatus('⏳ 正在自动勾选 ' + data.length + ' 个国家...', 'info');
+  // 禁用按钮，显示等待
+  const btn = document.getElementById('btnApply');
+  btn.disabled = true;
+  btn.textContent = '⏳ 正在勾选...请等待';
+  showStatus('⏳ 正在自动勾选 ' + data.length + ' 个国家，请勿关闭此弹窗...', 'info');
 
   try {
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] });
     chrome.tabs.sendMessage(tab.id, { action: 'selectCountries', countries: data }, (resp) => {
+      // 恢复按钮
+      btn.disabled = false;
+      btn.textContent = '🚀 在当前页面自动勾选';
+
       if (chrome.runtime.lastError) {
         showStatus('❌ 通信失败，请刷新 WIPO 页面后重试', 'error');
         return;
       }
       if (resp && resp.success) {
-        const msg = `✅ 成功勾选 <strong>${resp.found}</strong> 个国家！` +
-          (resp.notFound.length ? `<br>⚠️ 页面未找到：${resp.notFound.join('、')}` : '');
+        let msg = `✅ 已勾选 <strong>${resp.found}</strong> / ${resp.total} 个国家`;
+        if (resp.notFound.length) {
+          msg += `<br>⚠️ 未找到：${resp.notFound.join('、')}`;
+        }
+        msg += `<br><br>📋 <strong>请切到 WIPO 页面核对勾选结果</strong>`;
+        msg += `<br><span style="font-size:10px;color:#64748b;">底部会显示 "Selected Contracting Parties X / 116"</span>`;
         showStatus(msg, resp.notFound.length ? 'warning' : 'success');
+        // 成功提示不自动消失，让用户看到
       } else {
         showStatus('❌ ' + (resp?.error || '勾选失败'), 'error');
       }
     });
   } catch (err) {
+    btn.disabled = false;
+    btn.textContent = '🚀 在当前页面自动勾选';
     showStatus('❌ ' + err.message, 'error');
   }
 });
@@ -142,105 +158,18 @@ document.getElementById('btnApply').addEventListener('click', async () => {
 // ==================== 复制 ====================
 document.getElementById('btnCopyEn').addEventListener('click', () => {
   const text = madridList.map(c => WIPO_NAMES[c.code] || c.en).join('\n');
-  navigator.clipboard.writeText(text).then(() => showStatus('✅ 已复制 ' + madridList.length + ' 个英文名', 'success'));
+  navigator.clipboard.writeText(text).then(() => showStatus('✅ 已复制 ' + madridList.length + ' 个英文名', 'success', true));
 });
 
 document.getElementById('btnCopyCode').addEventListener('click', () => {
   const text = madridList.map(c => c.code).join(', ');
-  navigator.clipboard.writeText(text).then(() => showStatus('✅ 已复制代码：' + text, 'success'));
+  navigator.clipboard.writeText(text).then(() => showStatus('✅ 已复制代码：' + text, 'success', true));
 });
-
-// ==================== 导出 WIPO 页面结果 ====================
-document.getElementById('btnExport').addEventListener('click', async () => {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab) { showStatus('❌ 无法获取当前标签页', 'error'); return; }
-  if (!tab.url || !tab.url.includes('wipo.int')) {
-    showStatus('⚠️ 请先打开 WIPO 网站再导出', 'warning');
-    return;
-  }
-
-  showStatus('⏳ 正在读取页面数据...', 'info');
-
-  try {
-    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] });
-    chrome.tabs.sendMessage(tab.id, { action: 'exportPageData' }, (resp) => {
-      if (chrome.runtime.lastError) {
-        showStatus('❌ 通信失败，请刷新 WIPO 页面后重试', 'error');
-        return;
-      }
-      if (resp && resp.success) {
-        downloadResult(resp.data);
-        showStatus('✅ 已导出文件', 'success');
-      } else {
-        showStatus('❌ ' + (resp?.error || '导出失败'), 'error');
-      }
-    });
-  } catch (err) {
-    showStatus('❌ ' + err.message, 'error');
-  }
-});
-
-function downloadResult(data) {
-  const now = new Date();
-  const ts = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
-
-  // 构建文本内容
-  let content = `马德里商标费用计算结果\n`;
-  content += `导出时间：${now.toLocaleString('zh-CN')}\n`;
-  content += `${'='.repeat(50)}\n\n`;
-
-  if (data.transactionType) content += `申请类型：${data.transactionType}\n`;
-  if (data.originCountry) content += `申请来源：${data.originCountry}\n`;
-  if (data.classes) content += `商品类别数：${data.classes}\n`;
-  content += `\n`;
-
-  if (data.selectedCountries && data.selectedCountries.length) {
-    content += `指定缔约方（${data.selectedCountries.length} 个）：\n`;
-    data.selectedCountries.forEach((c, i) => {
-      content += `  ${i+1}. ${c}\n`;
-    });
-    content += `\n`;
-  }
-
-  if (data.fees && data.fees.length) {
-    content += `费用明细：\n`;
-    content += `${'─'.repeat(40)}\n`;
-    data.fees.forEach(f => {
-      content += `  ${f.label}：${f.amount}\n`;
-    });
-    content += `${'─'.repeat(40)}\n`;
-  }
-
-  if (data.totalFee) content += `\n总费用：${data.totalFee}\n`;
-
-  if (data.rawText) {
-    content += `\n${'='.repeat(50)}\n`;
-    content += `页面原始内容：\n${data.rawText}\n`;
-  }
-
-  // 同时生成中文名对照
-  if (madridList.length) {
-    content += `\n${'='.repeat(50)}\n`;
-    content += `中英文国家对照（本次筛选）：\n`;
-    madridList.forEach(c => {
-      content += `  ${c.zh} → ${WIPO_NAMES[c.code] || c.en} (${c.code})\n`;
-    });
-  }
-
-  // 下载
-  const blob = new Blob(['\uFEFF' + content], { type: 'text/plain;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `马德里费用计算_${ts}.txt`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 // ==================== 示例 & 清空 ====================
 document.getElementById('btnExample').addEventListener('click', () => {
   document.getElementById('input').value = '日本、韩国、美国、泰国、越南、巴西、南非、印度、德国、法国、英国、澳洲、阿根廷、印尼';
-  showStatus('📋 已加载示例，点「筛选成员国」查看结果', 'info');
+  showStatus('📋 已加载示例，点「筛选成员国」查看结果', 'info', true);
 });
 
 document.getElementById('btnClear').addEventListener('click', () => {
