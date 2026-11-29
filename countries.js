@@ -1,4 +1,4 @@
-// 209 个国家/地区数据（2026年2月更新）
+// 209 个国家/地区数据（2026年11月更新：沙特阿拉伯 2026-10-08、泽西 2026-08-01 加入马德里）
 const COUNTRIES = [
   {code:"NR",zh:"瑙鲁",en:"The Republic of Nauru",region:"大洋洲",madrid:false},
   {code:"NU",zh:"纽埃",en:"Niue",region:"大洋洲",madrid:false},
@@ -154,7 +154,7 @@ const COUNTRIES = [
   {code:"UK",zh:"英国",en:"United Kingdom",region:"欧洲",madrid:true},
   {code:"GG",zh:"英属根西",en:"Bailiwick of Guernsey",region:"欧洲",madrid:true},
   {code:"GI",zh:"直布罗陀海峡",en:"Strait of Gibraltar",region:"欧洲",madrid:false},
-  {code:"JE",zh:"英属泽西群岛",en:"Bailiwick of Jersey",region:"欧洲",madrid:false},
+  {code:"JE",zh:"英属泽西群岛",en:"Bailiwick of Jersey",region:"欧洲",madrid:true},
   {code:"SH",zh:"圣赫勒拿岛",en:"Saint Helena",region:"欧洲",madrid:false},
   {code:"AF",zh:"阿富汗",en:"Afghanistan",region:"亚洲",madrid:true},
   {code:"AE",zh:"阿联酋",en:"The United Arab Emirates",region:"亚洲",madrid:true},
@@ -185,7 +185,7 @@ const COUNTRIES = [
   {code:"MM",zh:"缅甸",en:"Myanmar",region:"亚洲",madrid:false},
   {code:"NP",zh:"尼泊尔",en:"Nepal",region:"亚洲",madrid:false},
   {code:"JP",zh:"日本",en:"Japan",region:"亚洲",madrid:true},
-  {code:"SA",zh:"沙特阿拉伯",en:"Saudi Arabia",region:"亚洲",madrid:false},
+  {code:"SA",zh:"沙特阿拉伯",en:"Saudi Arabia",region:"亚洲",madrid:true},
   {code:"LK",zh:"斯里兰卡",en:"Sri Lanka",region:"亚洲",madrid:false},
   {code:"TJ",zh:"塔吉克斯坦",en:"Tajikistan",region:"亚洲",madrid:true},
   {code:"TW",zh:"中国台湾",en:"Taiwan",region:"亚洲",madrid:false},
@@ -232,6 +232,9 @@ const ALIASES = {
   "坦桑尼亚":"坦桑尼亚（坦噶尼喀）",
   "香港":"中国香港","澳门":"中国澳门","台湾":"中国台湾",
   "OAPI":"非洲知识产权组织",
+  "沙特":"沙特阿拉伯","沙特阿拉伯王国":"沙特阿拉伯",
+  "泽西":"英属泽西群岛","泽西岛":"英属泽西群岛","泽西群岛":"英属泽西群岛","英属泽西":"英属泽西群岛",
+  "根西":"英属根西","根西岛":"英属根西",
 };
 
 // WIPO 费用计算器上使用的国家英文简名（用于页面匹配）
@@ -263,7 +266,7 @@ const WIPO_NAMES = {
   "RS":"Serbia","CY":"Cyprus","SM":"San Marino",
   "SK":"Slovakia","SI":"Slovenia","UA":"Ukraine",
   "ES":"Spain","GR":"Greece","HU":"Hungary","IT":"Italy",
-  "UK":"United Kingdom","GG":"Guernsey",
+  "UK":"United Kingdom","GG":"Guernsey","JE":"Jersey",
   "AF":"Afghanistan","AE":"United Arab Emirates","OM":"Oman",
   "AZ":"Azerbaijan","PK":"Pakistan","BH":"Bahrain",
   "BT":"Bhutan","KP":"Democratic People's Republic of Korea",
@@ -275,5 +278,12 @@ const WIPO_NAMES = {
   "TM":"Turkmenistan","BN":"Brunei Darussalam",
   "UZ":"Uzbekistan","SG":"Singapore","SY":"Syrian Arab Republic",
   "AM":"Armenia","IR":"Iran (Islamic Republic of)",
-  "IL":"Israel","IN":"India","ID":"Indonesia","VN":"Viet Nam"
+  "IL":"Israel","IN":"India","ID":"Indonesia","VN":"Viet Nam",
+  "SA":"Saudi Arabia"
+};
+
+// 新加入的成员：筛选结果里会单独提示生效日期和注意事项
+const NEW_MEMBERS = {
+  "SA":"2026-10-08 起可指定。驳回期 18 个月，收单独规费",
+  "JE":"2026-08-01 起需单独指定，指定英国不再覆盖泽西"
 };

@@ -191,9 +191,9 @@ tr:hover{background:rgba(37,99,235,.04)}
   <div class="stats">
     <span>209 个国家/地区</span>
     <span>·</span>
-    <span>117 马德里成员国</span>
+    <span>119 个可走马德里</span>
     <span>·</span>
-    <span>数据更新 2026年2月</span>
+    <span>数据更新 2026年11月（新增沙特阿拉伯、泽西）</span>
   </div>
 </div>
 
@@ -466,7 +466,7 @@ const COUNTRIES = [
 {code:"UK",zh:"英国",en:"United Kingdom",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
 {code:"GG",zh:"英属根西",en:"Bailiwick of Guernsey",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
 {code:"GI",zh:"直布罗陀海峡",en:"Strait of Gibraltar",region:"欧洲",madrid:false,bri:false,rule:"一标多类"},
-{code:"JE",zh:"英属泽西群岛",en:"Bailiwick of Jersey",region:"欧洲",madrid:false,bri:false,rule:"一标多类"},
+{code:"JE",zh:"英属泽西群岛",en:"Bailiwick of Jersey",region:"欧洲",madrid:true,bri:false,rule:"一标多类"},
 {code:"SH",zh:"圣赫勒拿岛",en:"Saint Helena",region:"欧洲",madrid:false,bri:false,rule:"一标多类"},
 {code:"AF",zh:"阿富汗",en:"Afghanistan",region:"亚洲",madrid:true,bri:true,rule:"一标一类"},
 {code:"AE",zh:"阿联酋",en:"The United Arab Emirates",region:"亚洲",madrid:true,bri:true,rule:"一标一类"},
@@ -497,7 +497,7 @@ const COUNTRIES = [
 {code:"MM",zh:"缅甸",en:"Myanmar",region:"亚洲",madrid:false,bri:true,rule:"一标多类"},
 {code:"NP",zh:"尼泊尔",en:"Nepal",region:"亚洲",madrid:false,bri:true,rule:"一标一类"},
 {code:"JP",zh:"日本",en:"Japan",region:"亚洲",madrid:true,bri:false,rule:"一标多类"},
-{code:"SA",zh:"沙特阿拉伯",en:"Saudi Arabia",region:"亚洲",madrid:false,bri:true,rule:"一标一类"},
+{code:"SA",zh:"沙特阿拉伯",en:"Saudi Arabia",region:"亚洲",madrid:true,bri:true,rule:"一标一类"},
 {code:"LK",zh:"斯里兰卡",en:"Sri Lanka",region:"亚洲",madrid:false,bri:true,rule:"一标一类"},
 {code:"TJ",zh:"塔吉克斯坦",en:"Tajikistan",region:"亚洲",madrid:true,bri:true,rule:"一标多类"},
 {code:"TW",zh:"中国台湾",en:"Taiwan",region:"亚洲",madrid:false,bri:false,rule:"一标多类"},
@@ -543,7 +543,10 @@ const ALIASES = {
 "刚果（金）":"刚果民主共和国","刚果金":"刚果民主共和国",
 "坦桑尼亚":"坦桑尼亚（坦噶尼喀）",
 "香港":"中国香港","澳门":"中国澳门","台湾":"中国台湾",
-"OAPI":"非洲知识产权组织"
+"OAPI":"非洲知识产权组织",
+"沙特":"沙特阿拉伯","沙特阿拉伯王国":"沙特阿拉伯",
+"泽西":"英属泽西群岛","泽西岛":"英属泽西群岛","泽西群岛":"英属泽西群岛","英属泽西":"英属泽西群岛",
+"根西":"英属根西","根西岛":"英属根西"
 };
 
 // Build lookup map

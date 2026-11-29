@@ -66,7 +66,7 @@ document.getElementById('btnFilter').addEventListener('click', () => {
   document.getElementById('summaryBar').innerHTML = parts.join('');
 
   // Tags
-  const mkTag = (c, cls, icon) => `<span class="tag ${cls}">${icon} ${c.zh || c} <span class="code">${c.code || ''}</span></span>`;
+  const mkTag = (c, cls, icon) => `<span class="tag ${cls}">${icon} ${c.zh || c} <span class="code">${c.code || ''}</span>${c.code && NEW_MEMBERS[c.code] ? '<span class="new">新</span>' : ''}</span>`;
 
   document.getElementById('madridTags').innerHTML = madrid.length
     ? madrid.map(c => mkTag(c, 'tag-green', '✅')).join('')
@@ -85,6 +85,14 @@ document.getElementById('btnFilter').addEventListener('click', () => {
   } else {
     document.getElementById('notFoundBlock').style.display = 'none';
   }
+
+  // 新成员和英国/泽西的提醒
+  const notes = madrid.filter(c => NEW_MEMBERS[c.code]).map(c => `<b>${c.zh}</b>：${NEW_MEMBERS[c.code]}`);
+  const codes = new Set(madrid.map(c => c.code));
+  if (codes.has('UK') && !codes.has('JE')) notes.push('<b>英国</b>：从 2026-08-01 起不再包括泽西，客户要泽西需另外加上');
+  const notesEl = document.getElementById('notesBlock');
+  notesEl.innerHTML = notes.join('<br>');
+  notesEl.style.display = notes.length ? 'block' : 'none';
 
   // Show results
   document.getElementById('results').style.display = 'block';
@@ -141,7 +149,7 @@ document.getElementById('btnApply').addEventListener('click', async () => {
           msg += `<br>⚠️ 未找到：${resp.notFound.join('、')}`;
         }
         msg += `<br><br>📋 <strong>请切到 WIPO 页面核对勾选结果</strong>`;
-        msg += `<br><span style="font-size:10px;color:#64748b;">底部会显示 "Selected Contracting Parties X / 116"</span>`;
+        msg += `<br><span style="font-size:10px;color:#64748b;">底部会显示 "Selected Contracting Parties"，数量对得上就行</span>`;
         showStatus(msg, resp.notFound.length ? 'warning' : 'success');
         // 成功提示不自动消失，让用户看到
       } else {
