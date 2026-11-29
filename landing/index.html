@@ -6,256 +6,217 @@
 <title>马德里商标助手</title>
 <meta name="description" content="Chrome 扩展：粘贴客户给的国家名，分出马德里成员国，在 WIPO 费用计算器里自动勾选。2026 年 11 月数据，已含沙特阿拉伯、泽西。">
 <style>
-*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
-
-:root {
-  --paper: #f7f5f0;
-  --card: #fffefb;
-  --ink: #1c1b19;
-  --ink-2: #4a4740;
-  --ink-3: #8a857a;
-  --rule: #e2ddd2;
-  --yes: #1f6b4a;
-  --yes-bg: #e8f1ea;
-  --no: #a2402f;
-  --no-bg: #f6e8e3;
-  --unk: #8a6414;
-  --unk-bg: #f5edda;
-  --mark: #fff1b8;
-  --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
-  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f4f1ea; --ink:#1d1c1a; --ink2:#55514a; --ink3:#948e83; --line:#ddd7cb;
+  --win:#ffffff; --hl:#c9f29b; --hl-no:#ffc9b8; --blue:#1f4fd1; --new:#ffd84d;
+  --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
 }
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+a{color:inherit}
 
-html { -webkit-font-smoothing:antialiased; }
-body {
-  font-family: var(--sans);
-  background: var(--paper);
-  color: var(--ink);
-  line-height: 1.7;
-  font-size: 15px;
-}
-a { color: inherit; }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-
-/* top */
-.top { border-bottom: 1px solid var(--rule); }
-.top .wrap { display:flex; align-items:center; justify-content:space-between; height:56px; }
-.brand { font-family: var(--serif); font-weight: 700; font-size: 17px; letter-spacing: .02em; text-decoration:none; }
-.top nav { display:flex; gap: 22px; font-size: 14px; }
-.top nav a { text-decoration:none; color: var(--ink-2); }
-.top nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.top{display:flex;justify-content:space-between;align-items:center;height:60px}
+.brand{font-family:var(--serif);font-weight:700;font-size:18px}
+.top nav{display:flex;gap:20px;font-size:14px}
+.top nav a{text-decoration:none;color:var(--ink2)}
 
 /* hero */
-.hero { padding: 64px 0 56px; border-bottom: 1px solid var(--rule); }
-.hero .wrap { display:grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items:start; }
-.kicker { font-size: 13px; color: var(--ink-3); margin-bottom: 18px; }
-.kicker span { color: var(--ink); background: var(--mark); padding: 1px 6px; }
-h1 {
-  font-family: var(--serif); font-weight: 700;
-  font-size: clamp(28px, 3.8vw, 40px); line-height: 1.3; letter-spacing: .01em;
-  margin-bottom: 22px;
-}
-.nw { white-space: nowrap; }
-.lead { color: var(--ink-2); font-size: 16px; max-width: 30em; }
-.lead + .lead { margin-top: 10px; }
-.actions { display:flex; flex-wrap:wrap; gap: 12px; margin-top: 30px; align-items:center; }
-.btn {
-  display:inline-block; padding: 11px 22px; font-size: 15px; font-weight: 600;
-  text-decoration:none; border: 1.5px solid var(--ink); border-radius: 4px;
-  font-family: inherit; cursor: pointer;
-}
-.btn-dark { background: var(--ink); color: var(--paper); }
-.btn-dark:hover { background: #000; }
-.btn-line { background: transparent; color: var(--ink); }
-.btn-line:hover { background: var(--card); }
-.ver { font-size: 13px; color: var(--ink-3); }
+.hero{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center;padding:36px 0 72px}
+.hero h1{font-family:var(--serif);font-size:clamp(30px,4vw,46px);line-height:1.28;font-weight:700;margin-bottom:20px}
+.hero h1 .mark{background:linear-gradient(transparent 58%,var(--hl) 58%);}
+.hero p{color:var(--ink2);font-size:16px;max-width:28em}
+.btns{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-block;padding:12px 22px;border-radius:999px;font-weight:600;text-decoration:none;border:1.5px solid var(--ink);font-size:15px;cursor:pointer;font-family:inherit;background:none}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn:hover{transform:translateY(-1px)}
+.small{font-size:13px;color:var(--ink3)}
 
-/* try box */
-.try { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; }
-.try-head { display:flex; justify-content:space-between; align-items:baseline; padding: 14px 18px 0; }
-.try-head b { font-size: 14px; }
-.try-head small { font-size: 12px; color: var(--ink-3); }
-.try textarea {
-  display:block; width: calc(100% - 36px); margin: 10px 18px 0;
-  min-height: 92px; resize: vertical;
-  font: 14px/1.7 var(--sans); color: var(--ink);
-  border: 1px solid var(--rule); border-radius: 4px; background: var(--paper);
-  padding: 10px 12px;
-}
-.try textarea:focus { outline: 2px solid var(--ink); outline-offset: -1px; background: #fff; }
-.try-out { padding: 14px 18px 18px; }
-.grp + .grp { margin-top: 12px; }
-.grp-title { font-size: 12px; color: var(--ink-3); margin-bottom: 6px; }
-.grp-title b { color: var(--ink); font-weight: 600; margin-right: 4px; }
-.chips { display:flex; flex-wrap:wrap; gap: 6px; }
-.chip { font-size: 13px; padding: 2px 9px; border-radius: 3px; white-space: nowrap; }
-.chip code { font-family: var(--mono); font-size: 11px; opacity: .65; margin-left: 4px; }
-.chip.y { background: var(--yes-bg); color: var(--yes); }
-.chip.n { background: var(--no-bg); color: var(--no); }
-.chip.u { background: var(--unk-bg); color: var(--unk); }
-.chip .new { font-size: 11px; font-weight: 700; margin-left: 4px; color: var(--ink); background: var(--mark); padding: 0 3px; }
-.empty { font-size: 13px; color: var(--ink-3); }
-.try-note { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--rule); font-size: 12.5px; color: var(--ink-2); }
-.try-note p + p { margin-top: 4px; }
+/* stage */
+.stage{position:relative;height:520px}
+.mail,.wipo{position:absolute;background:var(--win);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 50px -20px rgba(40,30,10,.25)}
+.mail{left:0;top:0;width:78%;padding:18px 20px 20px;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.mail .meta{font-size:12.5px;color:var(--ink3);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.mail .meta b{color:var(--ink);font-weight:600}
+.mail .body{font-size:15px;line-height:1.9;min-height:120px;white-space:pre-wrap}
+.ch{opacity:0}
+.ch.on{opacity:1}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--ink);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.ct{border-radius:3px;padding:1px 0;background-size:0% 100%;background-repeat:no-repeat;transition:background-size .45s ease}
+.ct.yes{background-image:linear-gradient(var(--hl),var(--hl))}
+.ct.no{background-image:linear-gradient(var(--hl-no),var(--hl-no))}
+.ct.go{background-size:100% 100%}
+.tagnew{font-size:10px;font-weight:700;background:var(--new);padding:0 3px;margin-left:2px;vertical-align:2px;border-radius:2px;display:none}
+.ct.go .tagnew{display:inline;animation:pop .3s}
+@keyframes pop{from{transform:scale(0)}}
+
+.wipo{right:0;bottom:0;width:72%;overflow:hidden;transform:translateY(30px);opacity:0;transition:all .7s cubic-bezier(.2,.8,.2,1)}
+.wipo.show{transform:none;opacity:1}
+.wbar{display:flex;justify-content:space-between;align-items:center;background:#eef0f4;padding:9px 14px;font-size:12px;color:#3b4252;border-bottom:1px solid #dfe3ea}
+.wbar b{font-weight:700;letter-spacing:.02em}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px 10px;padding:14px;font-size:11.5px;font-family:var(--mono);color:#3b4252}
+.cb{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.box{width:13px;height:13px;border:1.5px solid #9aa3b5;border-radius:2px;display:inline-grid;place-items:center;transition:all .15s}
+.cb.on .box{background:var(--blue);border-color:var(--blue)}
+.cb.on .box::after{content:"";width:6px;height:3px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.cb.on{color:var(--blue);font-weight:700}
+.counter{padding:10px 14px;border-top:1px solid #dfe3ea;font-size:12.5px;display:flex;justify-content:space-between;color:#3b4252}
+.counter b{font-family:var(--mono);font-size:14px;color:var(--blue)}
+.bump{animation:bump .25s}
+@keyframes bump{50%{transform:scale(1.35)}}
+
+.aside{position:absolute;left:4%;bottom:18px;width:22%;font-size:12.5px;opacity:0;transform:translateX(-10px);transition:all .6s}
+.aside.show{opacity:1;transform:none}
+.aside h4{font-size:12px;color:var(--ink3);font-weight:600;margin-bottom:6px}
+.aside li{list-style:none;background:var(--hl-no);display:inline-block;padding:1px 8px;border-radius:3px;margin:0 4px 4px 0}
+.aside p{font-size:11.5px;color:var(--ink3);margin-top:4px;line-height:1.5}
+
+.mine{margin-top:18px;display:flex;gap:8px}
+.mine input{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;font:14px var(--sans)}
+.mine input:focus{outline:2px solid var(--ink)}
 
 /* sections */
-section { padding: 60px 0; border-bottom: 1px solid var(--rule); }
-.sec { display:grid; grid-template-columns: 220px 1fr; gap: 40px; }
-.sec h2 { font-family: var(--serif); font-size: 22px; font-weight: 700; line-height: 1.4; }
-.sec h2 small { display:block; font-family: var(--sans); font-size: 13px; font-weight: 400; color: var(--ink-3); margin-top: 4px; }
+section{padding:72px 0;border-top:1px solid var(--line)}
+h2{font-family:var(--serif);font-size:28px;margin-bottom:28px}
+.news{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:var(--win);border:1px solid var(--line);border-radius:10px;padding:24px;position:relative;overflow:hidden}
+.card .date{font-family:var(--mono);font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.card .date small{font-size:14px;color:var(--ink3);margin-left:6px;font-weight:400}
+.card h3{font-size:18px;margin:14px 0 6px}
+.card p{color:var(--ink2);font-size:14.5px}
+.pulse{position:absolute;right:22px;top:24px;width:10px;height:10px;border-radius:50%;background:#e0402b}
+.pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:#e0402b;animation:ping 1.8s infinite}
+@keyframes ping{to{transform:scale(3.2);opacity:0}}
 
-/* update table */
-.upd { width: 100%; border-collapse: collapse; font-size: 14.5px; }
-.upd th { text-align:left; font-weight: 600; font-size: 12px; color: var(--ink-3); padding: 0 12px 8px 0; border-bottom: 1px solid var(--ink); }
-.upd td { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
-.upd td:first-child { white-space: nowrap; font-weight: 600; }
-.upd td:first-child code { font-family: var(--mono); font-size: 12px; font-weight: 400; color: var(--ink-3); margin-left: 6px; }
-.upd td.date { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.src { margin-top: 14px; font-size: 12.5px; color: var(--ink-3); }
-.src a { color: var(--ink-2); }
-.callout { margin-top: 22px; font-size: 14px; color: var(--ink-2); padding-left: 14px; border-left: 3px solid var(--ink); }
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;position:relative}
+.flow::before{content:"";position:absolute;top:21px;left:0;height:2px;background:var(--ink);width:var(--p,0%);transition:width 1.4s ease}
+.flow.in{--p:100%}
+.flow div{position:relative}
+.flow .n{width:44px;height:44px;border-radius:50%;background:var(--bg);border:2px solid var(--ink);display:grid;place-items:center;font-family:var(--mono);font-weight:700;margin-bottom:14px;position:relative}
+.flow b{display:block;font-size:17px}
+.flow p{color:var(--ink2);font-size:14.5px}
 
-/* steps */
-.steps { list-style: none; counter-reset: s; }
-.steps li { counter-increment: s; display:grid; grid-template-columns: 44px 1fr; padding: 14px 0; border-bottom: 1px solid var(--rule); }
-.steps li:first-child { padding-top: 0; }
-.steps li::before { content: counter(s, decimal-leading-zero); font-family: var(--mono); font-size: 13px; color: var(--ink-3); padding-top: 2px; }
-.steps b { display:block; margin-bottom: 2px; }
-.steps p { color: var(--ink-2); font-size: 14.5px; }
-.extra { margin-top: 22px; font-size: 14px; color: var(--ink-2); }
-.extra li { margin-left: 1.2em; }
+.reveal{opacity:0;transform:translateY(18px);transition:all .7s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
 
-/* download */
-.dl-box { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 24px; max-width: 520px; }
-.gate label { display:block; font-size: 14px; margin-bottom: 10px; }
-.gate-row { display:flex; gap: 8px; }
-.gate input {
-  flex: 1; min-width: 0; padding: 10px 12px; font: 15px var(--sans);
-  border: 1px solid var(--rule); border-radius: 4px; background: var(--paper);
+footer{padding:30px 0 50px;font-size:13px;color:var(--ink3);border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+.src{margin-top:18px;font-size:12.5px;color:var(--ink3)}
+.src a{color:var(--ink2)}
+.dl{background:var(--win);border:1px solid var(--line);border-radius:10px;padding:26px;max-width:540px}
+.gate label{display:block;font-size:14px;margin-bottom:10px}
+.gate-row{display:flex;gap:8px}
+.gate input{flex:1;min-width:0;padding:10px 16px;font:15px var(--sans);border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.gate input:focus{outline:2px solid var(--ink);background:#fff}
+.gate input.err{border-color:#c0392b}
+.gate-msg{font-size:13px;color:#c0392b;min-height:20px;margin-top:6px}
+.revealed{display:none}
+.revealed.show{display:block}
+.revealed ol{margin:18px 0 0 1.3em;font-size:14px;color:var(--ink2)}
+.revealed code{font-family:var(--mono);font-size:12.5px;background:var(--bg);border:1px solid var(--line);padding:0 5px;border-radius:3px}
+.upgrade{margin-top:16px;font-size:13.5px;color:var(--ink2);background:var(--hl);padding:8px 12px;border-radius:6px}
+
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr;padding-top:16px}
+  .stage{height:640px}
+  .mail{width:100%}
+  .wipo{width:100%}
+  .aside{left:0;top:262px;bottom:auto;width:100%}
+  .aside p{display:inline;margin-left:6px}
+  .news,.flow{grid-template-columns:1fr}
+  .flow::before{display:none}
 }
-.gate input:focus { outline: 2px solid var(--ink); outline-offset: -1px; background:#fff; }
-.gate input.err { border-color: var(--no); }
-.gate-msg { font-size: 13px; color: var(--no); min-height: 20px; margin-top: 6px; }
-.revealed { display:none; }
-.revealed.show { display:block; }
-.revealed ol { margin: 18px 0 0 1.3em; font-size: 14px; color: var(--ink-2); }
-.revealed li { padding: 2px 0; }
-.revealed code { font-family: var(--mono); font-size: 12.5px; background: var(--paper); border: 1px solid var(--rule); padding: 0 5px; border-radius: 3px; }
-.revealed .upgrade { margin-top: 16px; font-size: 13.5px; color: var(--ink-2); background: var(--mark); padding: 8px 10px; }
-
-footer { padding: 28px 0 40px; font-size: 13px; color: var(--ink-3); }
-footer .wrap { display:flex; flex-wrap:wrap; gap: 8px 20px; justify-content:space-between; }
-footer a { color: var(--ink-3); }
-
-@media (max-width: 820px) {
-  .hero { padding: 40px 0; }
-  .hero .wrap { grid-template-columns: 1fr; gap: 32px; }
-  .sec { grid-template-columns: 1fr; gap: 18px; }
-  section { padding: 44px 0; }
-  .top nav { gap: 14px; }
-  .top nav a.opt { display:none; }
-}
-@media (max-width: 520px) {
-  .wrap { padding: 0 16px; }
-  .upd thead { display:none; }
-  .upd tr { display:block; padding: 12px 0; border-bottom: 1px solid var(--rule); }
-  .upd td { display:block; padding: 2px 0; border: 0; }
-}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">马德里商标助手</div>
+    <nav><a href="#news">11 月更新</a><a href="#how">怎么用</a><a href="#dl">下载</a></nav>
+  </header>
 
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="#">马德里商标助手</a>
-    <nav>
-      <a href="#update">11 月更新</a>
-      <a class="opt" href="#how">怎么用</a>
-      <a href="#download">下载</a>
-    </nav>
-  </div>
-</header>
-
-<div class="hero">
-  <div class="wrap">
+  <div class="hero">
     <div>
-      <p class="kicker"><span>2026 年 11 月</span>　已加入沙特阿拉伯、泽西</p>
-      <h1><span class="nw">客户发来一串国家，</span><br><span class="nw">先分出哪些能走马德里。</span></h1>
-      <p class="lead">一个 Chrome 扩展。把国家名整段粘进去，顿号、逗号、换行都行，「澳洲」「印尼」「迪拜」这类叫法也认得。</p>
-      <p class="lead">它会分出马德里成员和要单独申请的国家。打开 WIPO 费用计算器，点一下就全部勾好。</p>
-      <div class="actions">
-        <a class="btn btn-dark" href="#download">下载扩展</a>
-        <a class="btn btn-line" href="https://madrid-tool.pages.dev/" target="_blank" rel="noopener">在线版，不用安装</a>
-        <span class="ver">v1.3.0</span>
+      <h1>客户邮件里的国家，<br><span class="mark">一眼分好，一键勾上。</span></h1>
+      <p>Chrome 扩展。把客户发来的国家整段粘进去，它分出哪些能走马德里、哪些要去当地单独申请；到了 WIPO 费用计算器，再点一下就全部勾好。</p>
+      <div class="btns">
+        <a class="btn dark" href="#dl">下载扩展</a>
+        <a class="btn" href="https://madrid-tool.pages.dev/" target="_blank">在线版</a>
+        <span class="small">v1.3.0 · 已含沙特阿拉伯、泽西</span>
       </div>
+      <form class="mine" id="mine">
+        <input id="mineInput" placeholder="换成你的国家，比如：德国、巴西、沙特、越南">
+        <button class="btn" type="submit">演示</button>
+      </form>
     </div>
 
-    <div class="try" aria-label="试一下">
-      <div class="try-head"><b>在这里试一下</b><small>和扩展用的是同一份数据</small></div>
-      <textarea id="tryInput" spellcheck="false">日本、韩国、美国、英国、沙特、泽西、南非、印尼、阿根廷、迪拜</textarea>
-      <div class="try-out" id="tryOut"></div>
+    <div class="stage" id="stage">
+      <div class="mail" id="mail">
+        <div class="meta"><b>客户</b>　主题：国际商标申请国家　<span id="mailTime">10:42</span></div>
+        <div class="body" id="mailBody"></div>
+      </div>
+      <div class="aside" id="aside">
+        <h4>要单独申请</h4>
+        <ul id="asideList"></ul>
+        <p>不是马德里成员，要到当地商标局另外提交</p>
+      </div>
+      <div class="wipo" id="wipo">
+        <div class="wbar"><b>WIPO · Madrid Fee Calculator</b><span>Designated Contracting Parties</span></div>
+        <div class="grid" id="grid"></div>
+        <div class="counter"><span>Selected Contracting Parties</span><span><b id="cnt">0</b> / 119</span></div>
+      </div>
     </div>
   </div>
 </div>
 
-<section id="update">
-  <div class="wrap sec">
-    <h2>11 月更新<small>v1.3.0 · 2026-11-29</small></h2>
-    <div>
-      <table class="upd">
-        <thead><tr><th>国家 / 地区</th><th>起算日</th><th>办案要注意</th></tr></thead>
-        <tbody>
-          <tr>
-            <td>沙特阿拉伯<code>SA</code></td>
-            <td class="date">2026-10-08</td>
-            <td>驳回期 18 个月（一般是 12 个月）；收单独规费，金额以 WIPO 费用计算器为准。</td>
-          </tr>
-          <tr>
-            <td>泽西<code>JE</code></td>
-            <td class="date">2026-08-01</td>
-            <td>以前随英国一起保护，现在要单独指定。这天以后，指定英国不再覆盖泽西。</td>
-          </tr>
-        </tbody>
-      </table>
-      <p class="src">依据：WIPO <a href="https://www.wipo.int/en/web/madrid-system/w/news/2026/saudi-arabia-joins-wipos-madrid-system" target="_blank" rel="noopener">沙特加入马德里体系的公告</a>，马德里体系第 31/2026、32/2026 号通知（泽西）。</p>
-      <p class="callout">筛选结果里只要有英国、没有泽西，扩展会提醒一句：客户如果也要泽西，得另外加上。</p>
+<section id="news">
+  <div class="wrap">
+    <h2 class="reveal">11 月新增两个成员</h2>
+    <div class="news">
+      <div class="card reveal"><span class="pulse"></span>
+        <div class="date">10.08<small>2026</small></div>
+        <h3>沙特阿拉伯 SA</h3>
+        <p>从这天起可以指定。驳回期 18 个月（一般是 12 个月），收单独规费，金额以 WIPO 费用计算器为准。</p>
+      </div>
+      <div class="card reveal"><span class="pulse"></span>
+        <div class="date">08.01<small>2026</small></div>
+        <h3>泽西 JE</h3>
+        <p>以前随英国一起保护，现在要单独指定。客户只写了英国的，扩展会提醒你问一句要不要泽西。</p>
+      </div>
     </div>
+    <p class="src reveal">依据：WIPO <a href="https://www.wipo.int/en/web/madrid-system/w/news/2026/saudi-arabia-joins-wipos-madrid-system" target="_blank" rel="noopener">沙特加入马德里体系的公告</a>，马德里体系第 31/2026、32/2026 号通知（泽西）。</p>
   </div>
 </section>
 
 <section id="how">
-  <div class="wrap sec">
-    <h2>怎么用<small>从粘贴到勾选</small></h2>
-    <div>
-      <ol class="steps">
-        <li><div><b>粘贴</b><p>点浏览器右上角的扩展图标，把客户邮件里的国家整段粘进去。</p></div></li>
-        <li><div><b>筛选</b><p>绿色是马德里成员，可以一次指定；红色要去当地单独申请；黄色是没认出来的写法，核一下再改。</p></div></li>
-        <li><div><b>勾选</b><p>打开 WIPO 费用计算器，走到选国家那一步，点扩展里的「在当前页面自动勾选」，然后看一眼页面底部的数量对不对。</p></div></li>
-      </ol>
-      <ul class="extra">
-        <li>成员国的英文名、代码可以一键复制。</li>
-        <li>上次粘的内容会留着，关掉再开不用重贴。</li>
-        <li>在线版能看 209 个国家和地区的全表，带一带一路、一标多类信息，可导出 CSV。</li>
-      </ul>
+  <div class="wrap">
+    <h2 class="reveal">三步</h2>
+    <div class="flow" id="flow">
+      <div><div class="n">1</div><b>粘贴</b><p>点工具栏图标，把邮件里的国家整段粘进去，顿号逗号换行都行。</p></div>
+      <div><div class="n">2</div><b>看结果</b><p>绿色走马德里，红色单独申请，黄色是没认出的写法。</p></div>
+      <div><div class="n">3</div><b>自动勾选</b><p>在 WIPO 费用计算器选国家那一步点按钮，核对底部数量。</p></div>
     </div>
   </div>
 </section>
 
-<section id="download">
-  <div class="wrap sec">
-    <h2>下载<small>Chrome / Edge 都能装</small></h2>
-    <div class="dl-box">
+<section id="dl">
+  <div class="wrap">
+    <h2 class="reveal">下载</h2>
+    <div class="dl reveal">
       <div class="gate" id="gate">
         <label for="pwInput">输入访问密码后显示下载链接</label>
         <div class="gate-row">
           <input type="password" id="pwInput" autocomplete="off" placeholder="密码">
-          <button class="btn btn-dark" id="pwBtn" type="button">确定</button>
+          <button class="btn dark" id="pwBtn" type="button">确定</button>
         </div>
         <p class="gate-msg" id="pwMsg"></p>
       </div>
       <div class="revealed" id="revealed">
-        <a class="btn btn-dark" href="https://github.com/yuanchaokun/madrid-trademark-assistant/releases/latest/download/madrid-chrome-extension.zip">下载 v1.3.0（zip）</a>
+        <a class="btn dark" href="https://github.com/yuanchaokun/madrid-trademark-assistant/releases/latest/download/madrid-chrome-extension.zip">下载 v1.3.0（zip）</a>
         <ol>
           <li>解压 zip，得到一个文件夹。</li>
           <li>地址栏输入 <code>chrome://extensions</code>（Edge 是 <code>edge://extensions</code>）。</li>
@@ -263,87 +224,93 @@ footer a { color: var(--ink-3); }
           <li>点「加载已解压的扩展程序」，选刚才的文件夹。</li>
           <li>在工具栏把它固定出来，方便点。</li>
         </ol>
-        <p class="upgrade">已经装过旧版的：用新文件夹替换旧文件夹，再到扩展页点一下刷新按钮就行，弹窗底部显示 v1.3.0 就是新版。</p>
+        <p class="upgrade">已经装过旧版的：用新文件夹替换旧文件夹，再到扩展页点一下刷新，弹窗底部显示 v1.3.0 就是新版。</p>
       </div>
     </div>
   </div>
 </section>
 
-<footer>
-  <div class="wrap">
-    <span>马德里商标助手 · 白豆制作 · <a href="http://cupaobaidou.com" target="_blank" rel="noopener">cupaobaidou.com</a></span>
-    <span>数据截至 2026-11 · <a href="/why.html">v1.2.1 修了什么</a></span>
-  </div>
-</footer>
+<footer><div class="wrap foot"><span>马德里商标助手 · 白豆制作 · <a href="http://cupaobaidou.com" target="_blank" rel="noopener">cupaobaidou.com</a></span><span>数据截至 2026-11 · <a href="/why.html">v1.2.1 修了什么</a></span></div></footer>
 
 <script src="countries.js"></script>
 <script>
-(function () {
-  // 与扩展 popup.js 相同的匹配规则
-  function matchCountry(input) {
-    const q = input.trim();
-    if (!q) return null;
-    let f = COUNTRIES.find(c => c.zh === q);
-    if (f) return f;
-    const az = ALIASES[q];
-    if (az) { f = COUNTRIES.find(c => c.zh === az); if (f) return f; }
-    const up = q.toUpperCase();
-    f = COUNTRIES.find(c => c.code.toUpperCase() === up);
-    if (f) return f;
-    const lo = q.toLowerCase();
-    f = COUNTRIES.find(c => c.en.toLowerCase() === lo);
-    if (f) return f;
-    f = COUNTRIES.find(c => c.zh.includes(q) || q.includes(c.zh));
-    if (f) return f;
-    f = COUNTRIES.find(c => c.en.toLowerCase().includes(lo) || lo.includes(c.en.toLowerCase()));
-    return f || null;
+(function(){
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  function match(q){
+    q=q.trim(); if(!q) return null;
+    let f=COUNTRIES.find(c=>c.zh===q); if(f) return f;
+    const a=ALIASES[q]; if(a){f=COUNTRIES.find(c=>c.zh===a); if(f) return f;}
+    const up=q.toUpperCase(); f=COUNTRIES.find(c=>c.code===up); if(f) return f;
+    return COUNTRIES.find(c=>c.zh.includes(q)||q.includes(c.zh))||null;
   }
-  const esc = s => String(s).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+  const wipoCode=c=>c.code==='UK'?'GB':c.code==='OAPI'?'OA':c.code;
+  const FILL=['AU','BR','CA','CH','DE','EM','FR','IN','IT','MX','NO','SG','TR','VN','PH','TH','KZ','IL','NZ','CO','EG','MA'];
 
-  const input = document.getElementById('tryInput');
-  const out = document.getElementById('tryOut');
+  const body=document.getElementById('mailBody'), grid=document.getElementById('grid'),
+        wipo=document.getElementById('wipo'), aside=document.getElementById('aside'),
+        asideList=document.getElementById('asideList'), cnt=document.getElementById('cnt');
+  let run=0;
 
-  function render() {
-    const items = input.value.replace(/[，、；;\n\r\t]/g, ',').split(',').map(s => s.trim()).filter(Boolean);
-    const yes = [], no = [], unk = [], seen = new Set();
-    items.forEach(it => {
-      const c = matchCountry(it);
-      if (!c) { unk.push(it); return; }
-      if (seen.has(c.code)) return;
-      seen.add(c.code);
-      (c.madrid ? yes : no).push(c);
+  async function play(list){
+    const my=++run;
+    const items=list.map(n=>({n,c:match(n)}));
+    // build email
+    wipo.classList.remove('show'); aside.classList.remove('show');
+    body.style.transition='opacity .5s'; body.style.opacity=0;
+    await sleep(800); if(my!==run) return;
+    body.innerHTML=''; body.style.opacity=1; grid.innerHTML=''; asideList.innerHTML=''; cnt.textContent='0';
+    const parts=[['王律师好：\n这批商标想申请这些国家：\n',null]];
+    items.forEach((it,i)=>{parts.push([it.n,it]); if(i<items.length-1) parts.push(['、',null]);});
+    parts.push(['\n麻烦帮忙看下费用，谢谢！',null]);
+    const chars=[];
+    parts.forEach(([txt,it])=>{
+      let host=body;
+      if(it){host=document.createElement('span'); host.className='ct '+(it.c?(it.c.madrid?'yes':'no'):''); it.el=host; body.appendChild(host);}
+      [...txt].forEach(ch=>{const s=document.createElement('span'); s.className='ch'; s.textContent=ch; host.appendChild(s); chars.push(s);});
+      if(it && it.c && NEW_MEMBERS[it.c.code]){const t=document.createElement('span'); t.className='tagnew'; t.textContent='新'; host.appendChild(t);}
     });
-    const chip = (c, cls) => `<span class="chip ${cls}">${esc(c.zh)}<code>${esc(c.code)}</code>${NEW_MEMBERS[c.code] ? '<span class="new">新</span>' : ''}</span>`;
-    let html = '';
-    html += `<div class="grp"><div class="grp-title"><b>可走马德里</b>${yes.length} 个</div><div class="chips">${yes.length ? yes.map(c => chip(c, 'y')).join('') : '<span class="empty">无</span>'}</div></div>`;
-    html += `<div class="grp"><div class="grp-title"><b>要单独申请</b>${no.length} 个</div><div class="chips">${no.length ? no.map(c => chip(c, 'n')).join('') : '<span class="empty">无</span>'}</div></div>`;
-    if (unk.length) html += `<div class="grp"><div class="grp-title"><b>没认出来</b>${unk.length} 个</div><div class="chips">${unk.map(n => `<span class="chip u">${esc(n)}</span>`).join('')}</div></div>`;
-
-    const notes = yes.filter(c => NEW_MEMBERS[c.code]).map(c => `<p><b>${esc(c.zh)}</b>：${esc(NEW_MEMBERS[c.code])}</p>`);
-    const codes = new Set(yes.map(c => c.code));
-    if (codes.has('UK') && !codes.has('JE')) notes.push('<p><b>英国</b>：从 2026-08-01 起不再包括泽西，客户要泽西需另外加上</p>');
-    if (notes.length) html += `<div class="try-note">${notes.join('')}</div>`;
-    out.innerHTML = items.length ? html : '<span class="empty">粘几个国家名进来看看</span>';
+    const caret=document.createElement('span'); caret.className='caret';
+    for(const s of chars){ if(my!==run) return; s.classList.add('on'); s.after(caret); await sleep(s.textContent==='\n'?160:42); }
+    caret.remove(); await sleep(500);
+    // highlight
+    for(const it of items){ if(my!==run) return; if(it.el && it.c){ it.el.classList.add('go'); await sleep(260);} }
+    await sleep(500);
+    // wipo grid
+    const yes=items.filter(it=>it.c&&it.c.madrid).map(it=>wipoCode(it.c));
+    const no=items.filter(it=>it.c&&!it.c.madrid);
+    const codes=[...new Set([...yes,...FILL])].slice(0,Math.max(24,yes.length)).sort();
+    grid.innerHTML=codes.map(c=>`<span class="cb" data-c="${c}"><span class="box"></span>${c}</span>`).join('');
+    wipo.classList.add('show');
+    if(no.length){ asideList.innerHTML=no.map(it=>`<li>${it.c.zh}</li>`).join(''); setTimeout(()=>aside.classList.add('show'),300); }
+    await sleep(900);
+    let k=0;
+    for(const c of yes){ if(my!==run) return; const el=grid.querySelector(`[data-c="${c}"]`); if(el) el.classList.add('on'); cnt.textContent=++k; cnt.classList.remove('bump'); void cnt.offsetWidth; cnt.classList.add('bump'); await sleep(230); }
+    await sleep(4200);
+    if(my===run) play(list);
   }
-  input.addEventListener('input', render);
-  render();
+
+  const DEFAULT=['日本','韩国','美国','英国','沙特','泽西','南非','阿根廷'];
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ /* still render once */ }
+  play(DEFAULT);
+  document.getElementById('mine').addEventListener('submit',e=>{
+    e.preventDefault();
+    const v=document.getElementById('mineInput').value.replace(/[，,；;\n\s]+/g,'、').split('、').map(s=>s.trim()).filter(Boolean);
+    if(v.length) play(v.slice(0,12));
+  });
 
   // 下载密码
-  const VALID = ['yaqi', 'baidou.work'];
-  const pw = document.getElementById('pwInput');
-  const msg = document.getElementById('pwMsg');
-  function verify() {
-    if (VALID.includes(pw.value.trim().toLowerCase())) {
-      document.getElementById('gate').style.display = 'none';
-      document.getElementById('revealed').classList.add('show');
-    } else {
-      pw.classList.add('err');
-      msg.textContent = '密码不对，再试一次';
-    }
+  const VALID=['yaqi','baidou.work'], pw=document.getElementById('pwInput'), msg=document.getElementById('pwMsg');
+  function verify(){
+    if(VALID.includes(pw.value.trim().toLowerCase())){document.getElementById('gate').style.display='none';document.getElementById('revealed').classList.add('show');}
+    else{pw.classList.add('err');msg.textContent='密码不对，再试一次';}
   }
-  document.getElementById('pwBtn').addEventListener('click', verify);
-  pw.addEventListener('keydown', e => { if (e.key === 'Enter') verify(); });
-  pw.addEventListener('input', () => { pw.classList.remove('err'); msg.textContent = ''; });
+  document.getElementById('pwBtn').addEventListener('click',verify);
+  pw.addEventListener('keydown',e=>{if(e.key==='Enter')verify();});
+  pw.addEventListener('input',()=>{pw.classList.remove('err');msg.textContent='';});
+
+  // scroll reveal
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.25});
+  document.querySelectorAll('.reveal,#flow').forEach(el=>io.observe(el));
 })();
 </script>
 </body>
